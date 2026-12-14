@@ -1,0 +1,210 @@
+/**
+ * Security Rule Verification Suite — Study Buddy AI
+ * Verifies the "Dirty Dozen" adversarial payloads against firestore.rules invariants.
+ * Run with Firebase Emulator Suite (`@firebase/rules-unit-testing`) when testing locally.
+ */
+
+export interface AdversarialPayloadCase {
+  id: number;
+  name: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  path: string;
+  actorUid: string;
+  emailVerified: boolean;
+  payload?: Record<string, unknown>;
+  expectedResult: 'PERMISSION_DENIED';
+}
+
+export const dirtyDozenPayloads: AdversarialPayloadCase[] = [
+  {
+    id: 1,
+    name: 'Cross-User PII Read',
+    operation: 'get',
+    path: '/users/userA',
+    actorUid: 'userB',
+    emailVerified: true,
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Unverified Email Write',
+    operation: 'create',
+    path: '/users/userA',
+    actorUid: 'userA',
+    emailVerified: false,
+    payload: {
+      uid: 'userA',
+      displayName: 'Alex',
+      email: 'alex@example.com',
+      photoURL: '',
+      dailyGoalMinutes: 60,
+      focusDuration: 25,
+      breakDuration: 5,
+      explanationStyle: 'simple',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Shadow Field Injection on Profile',
+    operation: 'create',
+    path: '/users/userA',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      uid: 'userA',
+      displayName: 'Alex',
+      email: 'alex@example.com',
+      photoURL: '',
+      dailyGoalMinutes: 60,
+      focusDuration: 25,
+      breakDuration: 5,
+      explanationStyle: 'simple',
+      isAdmin: true,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Identity Spoofing on Chat',
+    operation: 'create',
+    path: '/users/userA/chats/chat_1',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      userId: 'userB',
+      title: 'Biology Notes',
+      lastMessagePreview: 'Hi',
+      materialId: '',
+      materialName: '',
+      messageCount: 0,
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Poisoned Document ID',
+    operation: 'create',
+    path: '/users/userA/materials/bad$id!space',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      userId: 'userA',
+      title: 'Chapter 1',
+      fileName: 'ch1.pdf',
+      mimeType: 'application/pdf',
+      fileSize: 1024,
+      kind: 'pdf',
+      summary: 'Summary',
+      keyPoints: ['Point 1'],
+      extractedText: 'Text',
+      notes: '',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Client-Forged Timestamp',
+    operation: 'create',
+    path: '/users/userA/chats/chat_2',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      userId: 'userA',
+      title: 'Chemistry',
+      lastMessagePreview: '',
+      materialId: '',
+      materialName: '',
+      messageCount: 0,
+      createdAt: '2020-01-01T00:00:00Z',
+      updatedAt: '2020-01-01T00:00:00Z',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Orphaned Message Write',
+    operation: 'create',
+    path: '/users/userA/chats/missing_chat/messages/msg_1',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      userId: 'userA',
+      chatId: 'missing_chat',
+      role: 'user',
+      content: 'Explain osmosis',
+      attachmentName: '',
+      attachmentType: '',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Oversized Array Denial of Wallet',
+    operation: 'create',
+    path: '/users/userA/materials/mat_big',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      userId: 'userA',
+      title: 'Huge Material',
+      fileName: 'big.pdf',
+      mimeType: 'application/pdf',
+      fileSize: 2048,
+      kind: 'pdf',
+      summary: 'Summary',
+      keyPoints: Array.from({ length: 25 }, (_, i) => `Point ${i}`),
+      extractedText: 'Text',
+      notes: '',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Terminal Quiz Tampering',
+    operation: 'update',
+    path: '/users/userA/quizzes/completed_quiz_1',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      score: 100,
+      correctCount: 5,
+      status: 'completed',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Immutable Field Mutation',
+    operation: 'update',
+    path: '/users/userA/materials/mat_1',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      userId: 'userB',
+      notes: 'Hacked',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Value Poisoning on Allowed Update Field',
+    operation: 'update',
+    path: '/users/userA',
+    actorUid: 'userA',
+    emailVerified: true,
+    payload: {
+      dailyGoalMinutes: '999999',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Blanket Query Scraping',
+    operation: 'list',
+    path: '/users/userA/materials',
+    actorUid: 'userB',
+    emailVerified: true,
+    expectedResult: 'PERMISSION_DENIED',
+  },
+];

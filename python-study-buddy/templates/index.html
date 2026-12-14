@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Buddy AI — Python Edition</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar glass" id="sidebar">
+        <div class="brand-row">
+          <div class="brand">
+            <span class="brand-mark">SB</span>
+            <span>Study Buddy AI</span>
+          </div>
+          <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+        </div>
+
+        <button id="newChatBtn" class="primary-btn full-btn">+ New Chat</button>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-view="chat">AI Study Chat</button>
+          <button class="nav-btn" data-view="materials">My Materials</button>
+          <button class="nav-btn" data-view="quiz">Quiz Generator</button>
+          <button class="nav-btn" data-view="flashcards">Flashcards</button>
+          <button class="nav-btn" data-view="timer">Focus Timer</button>
+        </nav>
+
+        <div class="history-section">
+          <div class="section-label">Chat History</div>
+          <div id="chatHistoryList" class="history-list"></div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <!-- Chat View -->
+        <section id="view-chat" class="view active">
+          <div id="chatMessages" class="chat-messages">
+            <div class="welcome" id="welcomeScreen">
+              <h1>What would you like to study today?</h1>
+              <p>Fast, clear answers powered by Python, FastAPI, and Google Gemini.</p>
+              <div class="starter-grid">
+                <button class="starter-card glass" data-prompt="Explain photosynthesis step by step in simple English.">Explain a Topic</button>
+                <button class="starter-card glass" data-nav="materials">Summarize a PDF</button>
+                <button class="starter-card glass" data-nav="quiz">Generate a Quiz</button>
+                <button class="starter-card glass" data-nav="flashcards">Create Flashcards</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="chatForm" class="composer glass">
+            <div id="attachmentBar" class="attachment-bar hidden"></div>
+            <textarea
+              id="chatInput"
+              rows="1"
+              placeholder="Ask anything, paste notes, or attach a PDF/image..."
+            ></textarea>
+            <div class="composer-actions">
+              <div class="composer-left">
+                <label class="ghost-btn">
+                  Attach PDF / Image
+                  <input id="fileInput" type="file" accept=".pdf,.txt,.md,image/png,image/jpeg,image/webp" hidden />
+                </label>
+                <select id="speedSelect" class="mini-select" aria-label="Speed mode">
+                  <option value="fast" selected>Fast Mode</option>
+                  <option value="balanced">Smart Mode</option>
+                </select>
+                <select id="styleSelect" class="mini-select" aria-label="Explanation style">
+                  <option value="simple" selected>Simple English</option>
+                  <option value="step-by-step">Step by Step</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </div>
+              <button type="submit" id="sendBtn" class="primary-btn">Send</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Materials View -->
+        <section id="view-materials" class="view">
+          <div class="panel-wrap">
+            <h2>My Study Materials</h2>
+            <p class="muted">Upload a PDF, image, or text file to generate a summary and key takeaways.</p>
+            <div class="glass card-box">
+              <input id="materialFileInput" type="file" accept=".pdf,.txt,.md,image/png,image/jpeg,image/webp" />
+              <button id="analyzeMaterialBtn" class="primary-btn">Summarize & Save</button>
+              <span id="materialStatus" class="muted"></span>
+            </div>
+            <div id="materialsList" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- Quiz View -->
+        <section id="view-quiz" class="view">
+          <div class="panel-wrap">
+            <h2>AI Quiz Generator</h2>
+            <div class="glass card-box form-row">
+              <input id="quizTopic" type="text" placeholder="Enter a topic (e.g. Newton's Laws, Cell Biology)" />
+              <select id="quizDifficulty" class="mini-select">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <button id="generateQuizBtn" class="primary-btn">Generate Quiz</button>
+            </div>
+            <div id="quizContainer" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- Flashcards View -->
+        <section id="view-flashcards" class="view">
+          <div class="panel-wrap">
+            <h2>AI Flashcards</h2>
+            <div class="glass card-box form-row">
+              <input id="flashcardTopic" type="text" placeholder="Enter a topic (e.g. World War II key dates)" />
+              <button id="generateCardsBtn" class="primary-btn">Create Deck</button>
+            </div>
+            <div id="flashcardsContainer" class="card-grid"></div>
+          </div>
+        </section>
+
+        <!-- Focus Timer View -->
+        <section id="view-timer" class="view">
+          <div class="panel-wrap center-panel">
+            <h2>Focus Timer</h2>
+            <div class="glass timer-card">
+              <div id="timerDisplay" class="timer-display">25:00</div>
+              <div class="timer-actions">
+                <button id="timerToggleBtn" class="primary-btn">Start Focus</button>
+                <button id="timerResetBtn" class="ghost-btn">Reset</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
