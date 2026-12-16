@@ -1,6 +1,6 @@
 # Study Buddy AI (Python + FastAPI)
 
-A fast, minimal, Apple-inspired **AI Study Assistant** built with **Python**, **FastAPI**, **SQLite**, and the official **`google-genai`** SDK.
+A fast, minimal,  **AI Study Assistant** built with **Python**, **FastAPI**, **SQLite**, and the official **`google-genai`** SDK.
 
 ## Features
 
@@ -34,10 +34,10 @@ cp .env.example .env
 ### 3. Run the app
 
 ```bash
-uvicorn app:app --reload --port 8000
+uvicorn app:app --reload --
 ```
 
-Open **http://localhost:8000** in your browser.
+Open **https://study-buddy-ai-9647.ai.studio** in your browser.
 
 ## Push to Your GitHub Repository
 
