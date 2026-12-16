@@ -12,6 +12,6 @@
 3. Copy `.env.example` to `.env` and add your `GEMINI_API_KEY`.
 4. Start the app:
    ```bash
-   uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+   uvicorn app:app --https://study-buddy-ai-9647.ai.studio--reload
    ```
-5. Open `http://localhost:8000` in your browser.
+5. Open `https://study-buddy-ai-9647.ai.studio` in your browser.
